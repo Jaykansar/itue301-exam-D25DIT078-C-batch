@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 
@@ -14,13 +16,18 @@ const TIME_SLOTS = [
 ];
 
 function BookAppointmentPage() {
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
   const [doctorId, setDoctorId] = useState('');
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [timeSlot, setTimeSlot] = useState('09:00');
   const [visitType, setVisitType] = useState('in-person');
-  const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [bookedNo, setBookedNo] = useState('');
 
   useEffect(() => {
     let ignore = false;
@@ -35,6 +42,8 @@ function BookAppointmentPage() {
             setDoctorId(firstAvailable._id);
           }
         }
+      } catch {
+        if (!ignore) setError('Failed to load doctor list.');
       } finally {
         if (!ignore) setLoadingDoctors(false);
       }
@@ -53,9 +62,44 @@ function BookAppointmentPage() {
       : selectedDoctor.consultationFee
     : 0;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('Booking submission will be wired in Task 2.');
+    setError('');
+    setBookedNo('');
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(`${API_URL}/appointments`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          doctorId,
+          date,
+          timeSlot,
+          visitType,
+        }),
+      });
+
+      if (res.status === 401) {
+        logout();
+        navigate('/', { replace: true });
+        return;
+      }
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || 'Unable to book appointment');
+      }
+
+      setBookedNo(data.appointmentNo || data.appointment?.appointmentNo);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -63,7 +107,12 @@ function BookAppointmentPage() {
       <div className="card form-card">
         <h2 style={{ marginTop: 0, color: 'var(--primary)' }}>Book an Appointment</h2>
 
-        {message && <div className="alert alert-success">{message}</div>}
+        {error && <div className="alert alert-error">{error}</div>}
+        {bookedNo && (
+          <div className="alert alert-success">
+            Appointment confirmed! Your Appointment No: <strong>{bookedNo}</strong>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
@@ -130,8 +179,13 @@ function BookAppointmentPage() {
 
           <div className="fee-banner">Payable fee: ₹{payableFee}</div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-            Confirm Booking
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ width: '100%' }}
+            disabled={submitting || loadingDoctors}
+          >
+            {submitting ? 'Booking...' : 'Confirm Booking'}
           </button>
         </form>
       </div>
