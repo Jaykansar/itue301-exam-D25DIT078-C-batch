@@ -37,19 +37,28 @@ function AppointmentCard({
         </span>
       </div>
 
-      <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
-        {doctorName}
+      <div className="appt-doctor-row">
+        <span>{doctorName}</span>
         {visitType === 'video' && <span className="video-tag">VIDEO</span>}
       </div>
 
       <div className="appt-meta">
-        <div>Date: {formatDateDDMMYYYY(date)}</div>
-        <div>Time Slot: {timeSlot}</div>
-        <div>Visit Type: {visitType}</div>
+        <div>
+          Date: <strong>{formatDateDDMMYYYY(date)}</strong>
+        </div>
+        <div>
+          Slot: <strong>{timeSlot}</strong>
+        </div>
+        <div>
+          Type: <strong>{visitType}</strong>
+        </div>
+        <div>
+          Status: <strong>{status}</strong>
+        </div>
       </div>
 
       <div className="appt-footer">
-        <strong>Fee: ₹{fee}</strong>
+        <span className="appt-fee">₹{fee}</span>
         {status === 'booked' && (
           <button
             type="button"

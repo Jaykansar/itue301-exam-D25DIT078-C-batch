@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AppointmentCard from '../components/AppointmentCard';
 
@@ -112,9 +112,45 @@ function MyAppointmentsPage() {
       (visitTypeFilter === 'All' || a.visitType === visitTypeFilter)
   );
 
+  // Derived summary counts during render
+  const bookedCount = appointments.filter((a) => a.status === 'booked').length;
+  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+  const cancelledCount = appointments.filter((a) => a.status === 'cancelled').length;
+
   return (
     <div className="page-container">
-      <h2 style={{ color: 'var(--primary)', marginTop: 0 }}>My Appointments</h2>
+      <div className="page-header">
+        <div>
+          <h2 className="page-title">My Appointments</h2>
+          <p className="page-subtitle">
+            Track upcoming consultations, filter visits, or cancel booked slots.
+          </p>
+        </div>
+        <Link to="/book" className="btn btn-primary">
+          + Book New Appointment
+        </Link>
+      </div>
+
+      {!loading && !error && (
+        <div className="stats-row">
+          <div className="stat-card">
+            <div className="stat-label">Total Visits</div>
+            <div className="stat-value">{appointments.length}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Upcoming (Booked)</div>
+            <div className="stat-value" style={{ color: '#2563eb' }}>{bookedCount}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Completed</div>
+            <div className="stat-value" style={{ color: '#16a34a' }}>{completedCount}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Cancelled</div>
+            <div className="stat-value" style={{ color: '#6b7280' }}>{cancelledCount}</div>
+          </div>
+        </div>
+      )}
 
       <div className="card" style={{ marginBottom: '1.25rem' }}>
         <div className="filters-bar">
@@ -147,22 +183,41 @@ function MyAppointmentsPage() {
               ))}
             </select>
           </div>
+
+          {(statusFilter !== 'All' || visitTypeFilter !== 'All') && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setStatusFilter('All');
+                setVisitTypeFilter('All');
+              }}
+            >
+              Reset Filters
+            </button>
+          )}
         </div>
       </div>
 
       {actionError && <div className="alert alert-error">{actionError}</div>}
 
       {loading && (
-        <div className="card" style={{ textAlign: 'center', color: 'var(--muted)' }}>
-          Loading your appointments...
+        <div className="card loader-box">
+          <div className="spinner" />
+          <span>Loading your appointments...</span>
         </div>
       )}
 
       {!loading && error && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && filteredAppointments.length === 0 && (
-        <div className="card" style={{ textAlign: 'center', color: 'var(--muted)' }}>
-          No appointments found matching the selected filters.
+        <div className="card" style={{ textAlign: 'center', padding: '2.25rem' }}>
+          <p style={{ color: 'var(--muted)', margin: '0 0 1rem' }}>
+            No appointments found matching the selected filters.
+          </p>
+          <Link to="/book" className="btn btn-primary">
+            Book an Appointment
+          </Link>
         </div>
       )}
 

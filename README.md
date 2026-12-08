@@ -65,10 +65,10 @@ Measured using `npm run build` (`vite build`) in `/frontend`:
 
 | Build State | Main JS Bundle (`index-*.js`) | Lazy Chunk (`DoctorPanel-*.js`) |
 | --- | --- | --- |
-| Before lazy loading (eager import) | `178.06 kB` (`57.60 kB` gzip) | None (bundled into main JS) |
-| After `React.lazy` + `Suspense` | `178.56 kB` (`57.97 kB` gzip)* | `0.93 kB` (`0.52 kB` gzip) |
+| Before lazy loading (eager import) | `185.70 kB` (`59.20 kB` gzip) | None (bundled into main JS) |
+| After `React.lazy` + `Suspense` | `183.80 kB` (`59.12 kB` gzip) | `3.35 kB` (`1.37 kB` gzip) |
 
-*\*Note: `DoctorPanel` is split into its own separate chunk (`DoctorPanel-*.js`) loaded on demand only when `/doctor` is opened; the ~0.50 kB difference in `index` is Vite's dynamic-import preload helper.*
+*`DoctorPanel` is split into its own separate chunk (`DoctorPanel-*.js`) loaded on demand only when `/doctor` is opened, reducing the initial main JS bundle from `185.70 kB` to `183.80 kB`.*
 
 ---
 

@@ -1,9 +1,10 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function NavBar() {
   const { user, token, role, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const handleLogout = () => {
     logout();
@@ -12,21 +13,44 @@ function NavBar() {
 
   return (
     <nav className="navbar">
-      <div className="navbar-brand">MediSlot Clinic</div>
+      <Link to={token ? (role === 'doctor' ? '/doctor' : '/my-appointments') : '/'} className="navbar-brand">
+        <span className="brand-mark">+</span>
+        <span>MediSlot Clinic</span>
+      </Link>
+
       <div className="navbar-links">
         {!token ? (
-          <Link to="/">Login</Link>
+          <Link to="/" className={`nav-link ${pathname === '/' ? 'active' : ''}`}>
+            Login
+          </Link>
         ) : (
           <>
             {role === 'patient' && (
               <>
-                <Link to="/book">Book Appointment</Link>
-                <Link to="/my-appointments">My Appointments</Link>
+                <Link
+                  to="/book"
+                  className={`nav-link ${pathname === '/book' ? 'active' : ''}`}
+                >
+                  Book Appointment
+                </Link>
+                <Link
+                  to="/my-appointments"
+                  className={`nav-link ${pathname === '/my-appointments' ? 'active' : ''}`}
+                >
+                  My Appointments
+                </Link>
               </>
             )}
-            {role === 'doctor' && <Link to="/doctor">Doctor Panel</Link>}
-            <span className="navbar-user">
-              {user?.name} ({role})
+            {role === 'doctor' && (
+              <Link
+                to="/doctor"
+                className={`nav-link ${pathname === '/doctor' ? 'active' : ''}`}
+              >
+                Doctor Panel
+              </Link>
+            )}
+            <span className="navbar-user-pill">
+              {user?.name} · {role}
             </span>
             <button type="button" className="btn btn-outline" onClick={handleLogout}>
               Logout
