@@ -4,6 +4,7 @@ const Doctor = require('../models/Doctor');
 const authGuard = require('../middleware/authGuard');
 const authorize = require('../middleware/authorize');
 const validateAppointment = require('../middleware/validateAppointment');
+const appointmentEvents = require('../events/appointmentEvents');
 
 const router = express.Router();
 
@@ -75,6 +76,14 @@ router.post(
         'doctorId',
         'name specialization'
       );
+
+      // Emit background SMS reminder event without blocking 201 response
+      appointmentEvents.emit('appointment-booked', {
+        appointmentNo: appointment.appointmentNo,
+        doctorName: doctor.name,
+        date: normalizedDate,
+        timeSlot,
+      });
 
       res.status(201).json({
         success: true,
